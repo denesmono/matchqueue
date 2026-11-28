@@ -7,7 +7,7 @@ A private web application for a group of friends who play one football match a w
 ### The match and its sign-up period
 
 **Match**:
-The weekly football game, played on Tuesday at 19:00, that users sign up for. One Match is created automatically each week.
+The weekly football game, played on Tuesday at 19:00, that users sign up for. One Match is created automatically each week. It stays on screen, finished or cancelled, until Friday 00:00, when the next Match replaces it with sign-up closed until Monday 08:00. Past Matches are readable only by the Admin.
 _Avoid_: Event, game, round
 
 **Match defaults**:
@@ -84,12 +84,12 @@ An entitlement that gives a User access during the Pass window. It does not guar
 _Avoid_: Subscription, membership
 
 **Pass holder**:
-A User who currently holds a Monthly pass.
+A User the Admin has marked as holding a Monthly pass. Payment for the pass happens outside the app.
 _Avoid_: Member, subscriber
 
-**Paused pass**:
-A Monthly pass the Admin has disabled for one Sign-up round. The holder has no Pass window access that week and the pass resumes by itself afterwards.
-_Avoid_: Suspended pass, cancelled pass
+**Marking**:
+The Admin marking a User as a Pass holder, or removing that mark, at any time. There is no pause: a holder who has not paid on time is unmarked, and marked again once they pay. Removing the mark takes effect immediately, even during the Pass window. Adding the mark applies from the next Sign-up round.
+_Avoid_: Pausing, suspending, activating
 
 ### Sign-ups and the lists
 
