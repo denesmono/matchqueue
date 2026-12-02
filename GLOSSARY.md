@@ -52,9 +52,9 @@ _Avoid_: Administrator, owner, moderator
 The unique display name a User chooses (Hungarian: "Becenév"). It starts as the Google name and can be changed.
 _Avoid_: Username, display name
 
-**Outsider**:
+**Guest**:
 A person without an account who is signed up by a User, by name only.
-_Avoid_: Guest, external player, non-user
+_Avoid_: Outsider, external player, non-user
 
 ### Roles
 
