@@ -112,8 +112,6 @@ Before considering a task complete:
 
 # Git
 
-- Create commits only when explicitly asked.
-- Push to a remote only when explicitly asked.
 - Keep existing commits unchanged.
 - Do not reset, checkout, or delete user changes without confirmation.
 - Preserve unrelated uncommitted changes.
