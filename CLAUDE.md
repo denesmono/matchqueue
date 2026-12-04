@@ -39,12 +39,12 @@ Do not introduce another framework or major dependency unless explicitly request
 
 Single deployable: the backend serves the built Vue app and the REST API under `/api`.
 
-Backend packages, each subdivided by feature (e.g. `signup`, `match`, `user`):
+Backend packages under `hu.matchqueue`, each subdivided by feature (e.g. `signup`, `match`, `user`):
 - `domain`: business rules and repository interfaces (ports). No Quarkus, jOOQ or JAX-RS imports; must not depend on `app` or `infra`.
 - `app`: application services; transaction boundaries. May use CDI and `jakarta.transaction` only; must not depend on `infra`.
 - `infra.rest`: JAX-RS resources. `infra.persistence`: jOOQ implementations of the domain repositories.
 
-ArchUnit tests enforce these rules; never weaken them to make code compile.
+ArchUnit tests enforce these rules (`backend/src/test/java/hu/matchqueue/architecture/`); never weaken them to make code compile. Each rule has fixture tests proving it detects violations; keep them in sync when changing a rule.
 
 There is no scheduler (the app scales to zero). Time-dependent state is derived on request from an injected `Clock` in the Europe/Budapest time zone; see `docs/adr/0003-layering-and-time.md`.
 
@@ -78,11 +78,10 @@ Do not rewrite unrelated code merely to improve its style.
 
 ## Backend
 
-Docker must be running (Testcontainers is used for jOOQ code generation and tests). In Claude Code cloud sessions a `SessionStart` hook starts it.
+Docker must be running (Testcontainers is used for jOOQ code generation and tests). In Claude Code cloud sessions a `SessionStart` hook starts it. Node.js and npm are also required: Quinoa builds the frontend during the backend build and tests.
 
 Run from `backend/`:
-- Run unit tests: `mvn test`
-- Run all tests incl. integration tests: `mvn verify`
+- Run all tests (ArchUnit, unit and Quarkus tests): `mvn verify`
 - Run in dev mode (backend + Vite with live reload): `mvn quarkus:dev`
 
 ## End-to-end tests
@@ -91,7 +90,8 @@ Run from `e2e/`: `npm ci`, then `npm test`.
 
 ## Frontend
 
-- Install dependencies: `npm ci`
+Run from `frontend/`:
+- Install dependencies: `npm ci` (npm 10 fails on `npm install` in this project with "Cannot read properties of null (reading 'edgesOut')"; use `npx npm@11 install` when adding or upgrading packages)
 - Run development server: `npm run dev`
 - Run tests: `npm test`
 
