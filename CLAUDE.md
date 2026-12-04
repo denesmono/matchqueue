@@ -17,14 +17,16 @@ Important constraints:
 
 # Technology
 
-- Backend: Java 27
-- Backend framework: ...
-- Frontend: Vue + TypeScript
-- Database: ...
-- Build tool: ...
-- Hosting: ...
-- Authentication: Google OAuth
-- Testing: Vitest + JUnit 6 + Mockito + ArchUnit
+- Backend: Java 25 (LTS)
+- Backend framework: Quarkus (JAX-RS + CDI), serving the frontend through Quinoa
+- Frontend: Vue 3 (`<script setup>`) + TypeScript + Vite + Vue Router; plain CSS, no Pinia, no component library
+- Database: PostgreSQL, accessed with jOOQ (generated classes, not committed), migrated with Flyway (plain SQL)
+- Build tool: Maven (backend, and frontend via Quinoa), npm (frontend, e2e)
+- Hosting: Google Cloud Run (scale to zero) + Neon PostgreSQL free tier; deployed by GitHub Actions
+- Authentication: Google OpenID Connect, run by the backend; session in an encrypted cookie
+- Testing: Vitest + @vue/test-utils + JUnit 6 + Mockito + ArchUnit + Testcontainers + Playwright (TypeScript)
+
+The reasons for these choices are recorded in `docs/adr/`.
 
 Do not introduce another framework or major dependency unless explicitly requested.
 
@@ -35,13 +37,25 @@ Do not introduce another framework or major dependency unless explicitly request
 
 # Architecture
 
-...
+Single deployable: the backend serves the built Vue app and the REST API under `/api`.
+
+Backend packages under `hu.matchqueue`, each subdivided by feature (e.g. `signup`, `match`, `user`):
+- `domain`: business rules and repository interfaces (ports). No Quarkus, jOOQ or JAX-RS imports; must not depend on `app` or `infra`.
+- `app`: application services; transaction boundaries. May use CDI and `jakarta.transaction` only; must not depend on `infra`.
+- `infra.rest`: JAX-RS resources. `infra.persistence`: jOOQ implementations of the domain repositories.
+
+ArchUnit tests enforce these rules (`backend/src/test/java/hu/matchqueue/architecture/`); never weaken them to make code compile. Each rule has fixture tests proving it detects violations; keep them in sync when changing a rule.
+
+There is no scheduler (the app scales to zero). Time-dependent state is derived on request from an injected `Clock` in the Europe/Budapest time zone; see `docs/adr/0003-layering-and-time.md`.
+
+Personal data is limited to Google `sub`, Nickname, Role, status message, pass flag and approval state. Do not store email addresses.
 
 # Repository Structure
 
 - `backend/` — Java backend
 - `frontend/` — Vue application
-- `database/` — database migrations/schema
+- `backend/src/main/resources/db/migration/` — Flyway migrations
+- `e2e/` — Playwright end-to-end tests
 - `docs/` — project documentation
 - `.github/` — CI configuration
 
@@ -64,11 +78,20 @@ Do not rewrite unrelated code merely to improve its style.
 
 ## Backend
 
-Run unit tests:
+Docker must be running (Testcontainers is used for jOOQ code generation and tests). In Claude Code cloud sessions a `SessionStart` hook starts it. Node.js and npm are also required: Quinoa builds the frontend during the backend build and tests.
+
+Run from `backend/`:
+- Run all tests (ArchUnit, unit and Quarkus tests): `mvn verify`
+- Run in dev mode (backend + Vite with live reload): `mvn quarkus:dev`
+
+## End-to-end tests
+
+Run from `e2e/`: `npm ci`, then `npm test`.
 
 ## Frontend
 
-- Install dependencies: `npm ci`
+Run from `frontend/`:
+- Install dependencies: `npm ci` (npm 10 fails on `npm install` in this project with "Cannot read properties of null (reading 'edgesOut')"; use `npx npm@11 install` when adding or upgrading packages)
 - Run development server: `npm run dev`
 - Run tests: `npm test`
 
