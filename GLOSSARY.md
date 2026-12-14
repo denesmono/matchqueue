@@ -95,7 +95,7 @@ A User the Admin has marked as holding a Monthly pass. Payment for the pass happ
 _Avoid_: Member, subscriber
 
 **Marking**:
-The Admin marking a User as a Pass holder, or removing that mark, at any time. There is no pause: a holder who has not paid on time is unmarked, and marked again once they pay. Removing the mark takes effect immediately, even during the Pass window. Adding the mark applies from the next Sign-up round.
+The Admin marking a User as a Pass holder, or removing that mark, at any time. There is no pause: a holder who has not paid on time is unmarked, and marked again once they pay. Removing the mark takes effect immediately, even during the Pass window; if it happens during the Pass window, it also cancels the person's Sign-up made in that window, unless they signed up as a Goalkeeper. Adding the mark applies from the next Sign-up round.
 _Avoid_: Pausing, suspending, activating
 
 ### Sign-ups and the lists
