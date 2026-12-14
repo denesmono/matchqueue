@@ -14,6 +14,10 @@ _Avoid_: Event, game, round
 The location, time and total price copied into every automatically created Match. The Admin changes them when the season changes (winter is more expensive than summer).
 _Avoid_: Settings, template
 
+**Cancelled match**:
+A Match that has fewer than 10 players on the Attendee list when it starts (Hungarian: "Elmaradt"). Not to be confused with a Cancelled sign-up.
+_Avoid_: Called-off match, void match
+
 **Match price**:
 The total cost of the pitch for one Match.
 _Avoid_: Fee, rent
@@ -27,8 +31,11 @@ The period in which one Match accepts sign-ups, from Monday 08:00 until the Matc
 _Avoid_: Round (alone), registration period
 
 **Pass window**:
-The first part of the Sign-up round, Monday 08:00 to 11:59:59, in which only Pass holders may sign up (with a goalkeeper exception).
+The first part of the Sign-up round, Monday 08:00 to 11:59:59, in which only Pass holders may sign up (with the Goalkeeper exception).
 _Avoid_: Early window, priority window
+
+**Goalkeeper exception**:
+The permission for a Goalkeeper without a Monthly pass to sign up during the Pass window while the Goalkeepers already signed up plus the Pass-holder Goalkeepers not yet signed up are fewer than two. It does not apply to Flexible goalkeepers.
 
 **Open window**:
 The rest of the Sign-up round, from Monday 12:00 until the Match starts, in which any Active user may sign up.
@@ -94,7 +101,7 @@ _Avoid_: Pausing, suspending, activating
 ### Sign-ups and the lists
 
 **Sign-up**:
-One entry for one person on one Match, stamped with the time it was made. A person has at most one active Sign-up per Match.
+One entry for one person on one Match, stamped with the time it was made and keeping the Role the person had then. A person has at most one active Sign-up per Match.
 _Avoid_: Registration (that is for accounts), booking, entry
 
 **Attendee list**:
@@ -102,7 +109,7 @@ The Sign-ups that hold one of the 14 places, in order of sign-up time.
 _Avoid_: Player list, roster, confirmed list
 
 **Waitlist**:
-Active Sign-ups that do not hold a place, in order of sign-up time. The list is unlimited in principle but a Match accepts at most 20 Sign-ups in total.
+Active Sign-ups that do not hold a place, in order of sign-up time. The list is unlimited in principle but a Match accepts at most 20 active Sign-ups, Guests included.
 _Avoid_: Queue, reserve list
 
 **Promotion**:
@@ -114,17 +121,17 @@ A Sign-up that was withdrawn. It stays visible, struck through, with the time of
 _Avoid_: Deleted sign-up, removed entry
 
 **Standby cut-off**:
-Tuesday 17:00. Before it, a promoted player must attend. After it, a promoted player is told attendance is not mandatory ("A megjelenés nem kötelező").
+Tuesday 17:00. Before it, a promoted player must attend. A player promoted after it is not obliged to attend ("A megjelenés nem kötelező") and may always cancel freely.
 _Avoid_: Deadline
 
 ### Cancelling and consequences
 
 **Free cancellation**:
-A cancellation that carries no Sanction: any cancellation before Tuesday 12:00, a cancellation from the Waitlist at any time, or one after Tuesday 12:00 that leaves at least 12 players.
+A cancellation that carries no Sanction: any cancellation before Tuesday 12:00, a cancellation from the Waitlist at any time, one by a player promoted after the Standby cut-off, or one after Tuesday 12:00 that leaves at least 12 players on the Attendee list once any Promotion has happened.
 _Avoid_: Penalty-free cancel
 
 **Late cancellation**:
-A cancellation from Tuesday 12:00 that leaves fewer than 12 players, which carries a Sanction.
+A cancellation from Tuesday 12:00 that leaves fewer than 12 players on the Attendee list once any Promotion has happened, which carries a Sanction.
 _Avoid_: No-show
 
 **Sanction**:
