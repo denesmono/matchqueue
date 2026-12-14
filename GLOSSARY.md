@@ -117,7 +117,7 @@ A waitlisted Sign-up moving onto the Attendee list when a place becomes free. A 
 _Avoid_: Move-up, upgrade
 
 **Cancelled sign-up**:
-A Sign-up that was withdrawn. It stays visible, struck through, with the time of cancellation.
+A Sign-up that was withdrawn by its person, by the User who signed up the Guest, by the Admin, or by the removal of a Pass holder's mark. It stays visible, struck through, with the time of cancellation and, when it was not withdrawn by the person or their adder, the reason.
 _Avoid_: Deleted sign-up, removed entry
 
 **Standby cut-off**:
