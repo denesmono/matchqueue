@@ -23,16 +23,19 @@ export interface Row {
   number: string | null
   mine: boolean
   canCancel: boolean
+  /** own Sign-up that can no longer be cancelled: the one cancellation is used up */
+  final: boolean
 }
 
 export type Dialog =
-  | { kind: 'confirm'; signUpId: number; late: boolean; name: string }
+  | { kind: 'confirm'; signUpId: number; late: boolean; name: string; own: boolean }
   | { kind: 'message'; text: string; tone: 'ok' | 'warn' }
 
 export type Phase = 'before' | 'pass' | 'open' | 'played' | 'called-off'
 
 const PLACES = 14
 const CAP = 20
+const GUEST_LIMIT = 6
 export const MATCH_PRICE = 24000
 export const RULES_URL = 'https://sites.google.com/'
 
@@ -51,7 +54,7 @@ export const fmtStamp = (d: Date) =>
   `${pad(d.getMonth() + 1)}.${pad(d.getDate())}. ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 export const fmtFull = (d: Date) =>
   `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}. ${pad(d.getHours())}:${pad(d.getMinutes())}`
-export const fmtFt = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} Ft`
+export const fmtFt = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}\u00a0Ft`
 export const roleLabel: Record<Role, string> = {
   GK: 'kapus',
   FLEX: 'kapus vagy akár mezőnyjátékos',
@@ -289,6 +292,49 @@ export const SCENARIOS: { id: string; label: string; build: () => State }[] = [
   },
 ]
 
+function guests(state: State, count: number, from: Date) {
+  ;['Józsi', 'Pista', 'Sanyi bá', 'Dénes', 'Lali', 'Vili'].slice(0, count).forEach((name, i) => {
+    add(state, name, 'FIELD', new Date(from.getTime() + i * 67_000), state.me.name)
+  })
+  promote(state, state.now, false)
+}
+
+SCENARIOS.push(
+  {
+    id: 'cancelled-once',
+    label: 'Limit: you cancelled once',
+    build: () => {
+      const s = base(mon(16, 0))
+      crowd(s, 6, mon(8, 2, 11))
+      cancel(s, add(s, 'Peti', 'FIELD', mon(9, 15, 33)), mon(13, 0, 0))
+      return s
+    },
+  },
+  {
+    id: 'second-sign-up',
+    label: 'Limit: your second sign-up',
+    build: () => {
+      const s = base(mon(16, 0))
+      crowd(s, 6, mon(8, 2, 11))
+      cancel(s, add(s, 'Peti', 'FIELD', mon(9, 15, 33)), mon(13, 0, 0))
+      add(s, 'Peti', 'FIELD', mon(14, 30, 5))
+      promote(s, s.now, false)
+      return s
+    },
+  },
+  {
+    id: 'six-guests',
+    label: 'Limit: you signed up 6 guests',
+    build: () => {
+      const s = base(mon(16, 0))
+      crowd(s, 5, mon(8, 2, 11))
+      guests(s, 6, mon(12, 10, 0))
+      cancel(s, s.signUps[s.signUps.length - 1]!, mon(13, 0, 0))
+      return s
+    },
+  },
+)
+
 export function useFakeMatch() {
   const scenarioId = ref(SCENARIOS[0]!.id)
   const state = ref<State>(SCENARIOS[0]!.build())
@@ -312,6 +358,13 @@ export function useFakeMatch() {
   const isMine = (s: SignUp) =>
     (!s.guestOf && s.name === state.value.me.name) || s.guestOf === state.value.me.name
 
+  const isOwn = (s: SignUp) => !s.guestOf && s.name === state.value.me.name
+  // a cancellation with a reason was not made by the User, so it does not count
+  const cancelUsed = computed(() =>
+    state.value.signUps.some((s) => isOwn(s) && s.cancelledAt && !s.cancelReason),
+  )
+  const isFinal = (s: SignUp) => isOwn(s) && !s.cancelledAt && cancelUsed.value
+
   const lists = computed(() => {
     const sorted = [...state.value.signUps].sort((a, b) => a.at.getTime() - b.at.getTime())
     let n = 0
@@ -319,7 +372,9 @@ export function useFakeMatch() {
       signUp: s,
       number: s.cancelledAt ? null : `${pad(++n)}.`,
       mine: isMine(s),
-      canCancel: isMine(s) && !s.cancelledAt && !closed.value && phase.value !== 'before',
+      canCancel:
+        isMine(s) && !s.cancelledAt && !isFinal(s) && !closed.value && phase.value !== 'before',
+      final: isFinal(s) && !closed.value,
     })
     // attendees first so the numbering continues below the line
     const attendees = sorted.filter((s) => s.hasPlace).map(row)
@@ -346,9 +401,11 @@ export function useFakeMatch() {
   /** Why the signed-in User cannot sign up right now, or null if they can. */
   const signUpBlock = computed<string | null>(() => {
     const { me, keepersWithPassWaiting } = state.value
+    if (mySignUp.value && cancelUsed.value)
+      return 'Meccsenként egyszer mondhatod le, ezért ez a jelentkezésed már végleges.'
     if (phase.value === 'before') return 'Jelentkezni hétfő 8:00-tól lehet.'
     if (phase.value === 'pass' && !me.passHolder) {
-      if (me.role !== 'GK') return 'Hétfő 12:00-ig csak bérletesek jelentkezhetnek.'
+      if (me.role !== 'GK') return 'Hétfő 12:00-ig csak fizető bérletesek jelentkezhetnek.'
       const keepers = active(state.value).filter((s) => s.role === 'GK').length
       if (keepers + keepersWithPassWaiting >= 2)
         return 'A kapushelyek hétfő 12:00-ig a bérleteseké.'
@@ -358,6 +415,9 @@ export function useFakeMatch() {
   const guestBlock = computed<string | null>(() => {
     if (phase.value === 'before' || phase.value === 'pass')
       return 'Vendéget hétfő 12:00-tól lehet beírni.'
+    // cancelled Guests count too, otherwise the limit would not stop repeated adding
+    if (state.value.signUps.filter((s) => s.guestOf === state.value.me.name).length >= GUEST_LIMIT)
+      return 'Egy meccsre legfeljebb 6 vendéget írhatsz be, a lemondottak is számítanak.'
     return capBlock.value
   })
 
@@ -367,7 +427,7 @@ export function useFakeMatch() {
       case 'before':
         return { text: 'Jelentkezés hétfő 8:00-tól.', tone: 'info' }
       case 'pass':
-        return { text: 'Bérletes időszak: hétfő 12:00-tól mindenki jelentkezhet.', tone: 'info' }
+        return { text: 'Bérletes időszak: hétfő 12:00-tól bárki jelentkezhet.', tone: 'info' }
       case 'played':
         return { text: 'Lejátszva', tone: 'done' }
       case 'called-off':
@@ -449,8 +509,14 @@ export function useFakeMatch() {
 
   function askCancel(signUpId: number) {
     const target = state.value.signUps.find((s) => s.id === signUpId)
-    if (!target) return
-    dialog.value = { kind: 'confirm', signUpId, late: isLate(target), name: target.name }
+    if (!target || isFinal(target)) return
+    dialog.value = {
+      kind: 'confirm',
+      signUpId,
+      late: isLate(target),
+      name: target.name,
+      own: isOwn(target),
+    }
   }
 
   function confirmCancel() {
@@ -492,6 +558,7 @@ export function useFakeMatch() {
     lists,
     mySignUp,
     myPosition,
+    cancelUsed,
     signUpBlock,
     guestBlock,
     dialog,

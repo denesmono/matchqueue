@@ -16,4 +16,8 @@ rules agreed on issue #3 only as far as the screens need; it is not the backend 
 
 New Hungarian texts are drafts for issue #8. The "Szabályok" link target is a placeholder.
 
-Verdict: _not decided yet_.
+Verdict: **B**, with these changes (now applied): Pályadíj next to the price per person; heading
+"Játékosok"; Flexible goalkeepers get a blue "(kapus)" tag; a half-height "Szabályok" link; the
+wording "fizető bérletesek", "bárki" and "Jelentkezek". It also led to two new rules, recorded in
+`GLOSSARY.md`: the Cancellation limit and the Guest limit. A is the list-first and C the me-first
+alternative that were not chosen.

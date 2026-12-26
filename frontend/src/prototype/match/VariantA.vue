@@ -84,7 +84,7 @@ const sections = computed(() => [
           :disabled="!!match.signUpBlock"
           @click="match.signUp()"
         >
-          Jelentkezem
+          Jelentkezek
         </button>
         <button :disabled="!!match.guestBlock" @click="guestOpen = true">Vendég beírása</button>
       </div>

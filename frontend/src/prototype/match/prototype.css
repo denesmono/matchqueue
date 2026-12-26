@@ -12,6 +12,8 @@
   --pt-mine: #e3f2e8;
   --pt-warn-bg: #fdefc7;
   --pt-warn-ink: #6b4a00;
+  --pt-flex-bg: #dce9fb;
+  --pt-flex-ink: #1d4f91;
   --pt-danger: #a9341f;
   --pt-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
   color-scheme: light;
@@ -29,6 +31,8 @@
     --pt-mine: #1f3a2b;
     --pt-warn-bg: #3d3008;
     --pt-warn-ink: #f6d57a;
+    --pt-flex-bg: #16324f;
+    --pt-flex-ink: #9cc6ff;
     --pt-danger: #f08a75;
     color-scheme: dark;
   }
@@ -45,6 +49,8 @@
   --pt-mine: #1f3a2b;
   --pt-warn-bg: #3d3008;
   --pt-warn-ink: #f6d57a;
+  --pt-flex-bg: #16324f;
+  --pt-flex-ink: #9cc6ff;
   --pt-danger: #f08a75;
   color-scheme: dark;
 }

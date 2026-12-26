@@ -24,7 +24,7 @@ const router = useRouter()
 const match = useFakeMatch()
 
 const current = computed(
-  () => variants.find((v) => v.key === route.query.variant) ?? variants[0]!,
+  () => variants.find((v) => v.key === route.query.variant) ?? variants[1]!,
 )
 
 function change(key: string) {

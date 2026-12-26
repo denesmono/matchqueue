@@ -18,7 +18,25 @@ const props = defineProps<{ match: FakeMatch }>()
 const guestOpen = ref(false)
 
 const freePlaces = computed(() => 14 - props.match.attendeeCount)
-const freeReason = computed(() => (props.match.mySignUp ? null : props.match.signUpBlock))
+// the second own Sign-up cannot be cancelled: the button stays visible but disabled
+const isFinal = computed(() => !!props.match.mySignUp && props.match.cancelUsed)
+const showSignUp = computed(() => !props.match.mySignUp || isFinal.value)
+const freeReason = computed(() => (showSignUp.value ? props.match.signUpBlock : null))
+// warn before the second Sign-up is made
+const lastChance = computed(
+  () => !props.match.mySignUp && props.match.cancelUsed && !props.match.signUpBlock,
+)
+// explanations sit right under the button they are about
+const signUpNote = computed(
+  () =>
+    freeReason.value ??
+    (lastChance.value
+      ? 'Egyszer már lemondtad: ha most jelentkezel, azt már nem tudod lemondani.'
+      : null),
+)
+const guestNote = computed(() =>
+  props.match.guestBlock === freeReason.value ? null : props.match.guestBlock,
+)
 const sections = computed(() => [
   { key: 'in', rows: props.match.lists.attendees },
   { key: 'wait', rows: props.match.lists.waitlist },
@@ -27,6 +45,7 @@ const tileClass = (row: Row) => ({
   mine: row.mine,
   cancelled: !!row.signUp.cancelledAt,
   keeper: row.signUp.role === 'GK',
+  flex: row.signUp.role === 'FLEX',
 })
 </script>
 
@@ -45,26 +64,26 @@ const tileClass = (row: Row) => ({
 
     <p class="status" :class="match.status.tone">{{ match.status.text }}</p>
 
-    <div class="facts">
-      <p>
-        <template v-if="match.perPerson !== null">
-          Fejenként: <strong>{{ fmtFt(match.perPerson) }}</strong>
-          <small v-if="!match.closed">(a létszámtól függően változik)</small>
-        </template>
-        <template v-else>
-          Pályadíj: <strong>{{ fmtFt(MATCH_PRICE) }}</strong>
-        </template>
-      </p>
-      <button @click="match.refresh()">{{ match.refreshed ? 'Frissítve' : 'Frissítés' }}</button>
-    </div>
+    <p class="facts">
+      <span class="amount"
+        >Pályadíj: <strong>{{ fmtFt(MATCH_PRICE) }}</strong></span
+      >
+      <span v-if="match.perPerson !== null" class="amount">
+        · Fejenként: <strong>{{ fmtFt(match.perPerson) }}</strong></span
+      >
+      <small v-if="match.perPerson !== null && !match.closed">(a létszámtól függően változik)</small>
+    </p>
 
     <a class="rules" :href="RULES_URL" target="_blank" rel="noopener">
       <strong>Szabályok</strong>
-      <span>Jelentkezés, lemondás, szankciók →</span>
+      <small>Jelentkezés, lemondás, szankciók →</small>
     </a>
 
     <template v-for="section in sections" :key="section.key">
-      <h2 v-if="section.key === 'in'">Csapat</h2>
+      <div v-if="section.key === 'in'" class="list-head">
+        <h2>Játékosok</h2>
+        <button @click="match.refresh()">{{ match.refreshed ? 'Frissítve' : 'Frissítés' }}</button>
+      </div>
       <h2 v-else-if="section.rows.length || freePlaces === 0" class="bench">Várólista</h2>
 
       <ul>
@@ -72,59 +91,66 @@ const tileClass = (row: Row) => ({
           <span class="top">
             <span>{{ row.number ?? '–' }}</span>
             <span v-if="row.signUp.role === 'GK'" class="badge">kapus</span>
+            <span v-else-if="row.signUp.role === 'FLEX'" class="badge">(kapus)</span>
           </span>
           <strong class="name">{{ row.signUp.name }}</strong>
-          <small v-if="row.signUp.role !== 'GK'">{{ roleLabel[row.signUp.role] }}</small>
+          <small v-if="row.signUp.role === 'FIELD'">{{ roleLabel[row.signUp.role] }}</small>
           <small>{{ fmtStamp(row.signUp.at) }}</small>
           <small v-if="row.signUp.guestOf">beírta: {{ row.signUp.guestOf }}</small>
           <small v-if="row.signUp.optional"><em>(a megjelenés nem kötelező)</em></small>
           <small v-if="row.signUp.cancelledAt">{{ cancelNote(row.signUp) }}</small>
-          <button v-if="row.canCancel" class="danger" @click="match.askCancel(row.signUp.id)">
+          <button
+            v-if="row.canCancel || row.final"
+            class="danger"
+            :disabled="row.final"
+            @click="match.askCancel(row.signUp.id)"
+          >
             Lemondás
           </button>
+          <small v-if="row.final">Egyszer már lemondtad.</small>
         </li>
 
         <!-- empty places: tapping the first one signs you up -->
         <template v-if="section.key === 'in' && !match.closed">
-          <li v-for="i in freePlaces" :key="'free' + i" class="free">
-            <button
-              v-if="i === 1 && !match.mySignUp"
-              class="primary"
-              :disabled="!!match.signUpBlock"
-              @click="match.signUp()"
-            >
-              + Jelentkezem
-            </button>
-            <span v-else>Szabad hely</span>
-          </li>
-          <li v-if="freePlaces > 0" class="free">
-            <button :disabled="!!match.guestBlock" @click="guestOpen = true">
-              + Vendég beírása
-            </button>
-          </li>
+          <template v-for="i in freePlaces" :key="'free' + i">
+            <li class="free">
+              <button
+                v-if="i === 1 && showSignUp"
+                class="primary"
+                :disabled="!!match.signUpBlock"
+                @click="match.signUp()"
+              >
+                + Jelentkezek
+              </button>
+              <span v-else>Szabad hely</span>
+            </li>
+            <li v-if="i === 1 && signUpNote" class="note">{{ signUpNote }}</li>
+          </template>
+          <template v-if="freePlaces > 0">
+            <li class="free">
+              <button :disabled="!!match.guestBlock" @click="guestOpen = true">
+                + Vendég beírása
+              </button>
+            </li>
+            <li v-if="guestNote" class="note">{{ guestNote }}</li>
+          </template>
         </template>
         <template v-if="section.key === 'wait' && !match.closed && freePlaces === 0">
-          <li v-if="!match.mySignUp" class="free">
+          <li v-if="showSignUp" class="free">
             <button class="primary" :disabled="!!match.signUpBlock" @click="match.signUp()">
               + Várólistára
             </button>
           </li>
+          <li v-if="signUpNote" class="note">{{ signUpNote }}</li>
           <li class="free">
             <button :disabled="!!match.guestBlock" @click="guestOpen = true">
               + Vendég beírása
             </button>
           </li>
+          <li v-if="guestNote" class="note">{{ guestNote }}</li>
         </template>
       </ul>
-
-      <p v-if="section.key === 'in' && !match.closed && freeReason" class="reason">
-        {{ freeReason }}
-      </p>
     </template>
-
-    <p v-if="!match.closed && match.guestBlock && match.guestBlock !== freeReason" class="reason">
-      {{ match.guestBlock }}
-    </p>
 
     <div v-if="match.dialog || guestOpen" class="backdrop">
       <div class="sheet" role="dialog" aria-modal="true">
@@ -180,10 +206,10 @@ h1 {
   color: var(--pt-warn-ink);
 }
 .facts {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+.amount {
+  white-space: nowrap;
 }
 .facts small {
   display: block;
@@ -191,15 +217,31 @@ h1 {
 }
 .rules {
   display: flex;
-  flex-direction: column;
-  padding: 0.75rem 1rem;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
   border: 2px solid var(--pt-pitch);
   border-radius: 0.75rem;
   text-decoration: none;
+  white-space: nowrap;
+}
+.rules small {
+  color: inherit;
+  font-size: 0.75rem;
 }
 h2 {
   margin: 1.25rem 0 0.5rem;
   font-size: 1.25rem;
+}
+.list-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0.75rem 0 0.5rem;
+}
+.list-head h2 {
+  margin: 0;
 }
 h2.bench {
   border-top: 3px dashed var(--pt-ink);
@@ -211,6 +253,7 @@ ul {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-auto-flow: row dense;
   gap: 0.5rem;
 }
 li {
@@ -225,6 +268,9 @@ li {
 }
 li.keeper {
   border-top: 4px solid var(--pt-warn-ink);
+}
+li.flex {
+  border-top: 4px solid var(--pt-flex-ink);
 }
 li.mine {
   background: var(--pt-mine);
@@ -243,6 +289,10 @@ li.mine {
   border-radius: 999px;
   padding: 0 0.5rem;
   font-weight: 700;
+}
+li.flex .badge {
+  background: var(--pt-flex-bg);
+  color: var(--pt-flex-ink);
 }
 .name {
   font-size: 1.15rem;
@@ -272,8 +322,11 @@ li.free {
   border: 2px dashed var(--pt-line);
   color: var(--pt-muted);
 }
-.reason {
-  color: var(--pt-muted);
+li.note {
+  grid-column: 1 / -1;
+  background: var(--pt-warn-bg);
+  color: var(--pt-warn-ink);
+  border: 0;
   font-size: 0.9rem;
 }
 .backdrop {

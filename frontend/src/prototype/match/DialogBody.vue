@@ -11,6 +11,11 @@ defineProps<{ match: FakeMatch }>()
       <strong>{{ match.dialog.name }}</strong>
     </p>
     <p>{{ match.dialog.late ? LATE_TEXT : 'Biztosan lemondod?' }}</p>
+    <p v-if="match.dialog.own">
+      <small>
+        Meccsenként egyszer mondhatod le. Ha újra jelentkezel, azt már nem tudod lemondani.
+      </small>
+    </p>
     <div class="actions">
       <button @click="match.closeDialog()">Mégsem</button>
       <button class="danger" @click="match.confirmCancel()">Lemondom</button>
