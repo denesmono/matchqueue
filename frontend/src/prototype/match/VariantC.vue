@@ -86,12 +86,7 @@ watch(
           >
             {{ match.attendeeCount >= 14 ? 'Várólistára jelentkezek' : 'Jelentkezek' }}
           </button>
-          <button
-            v-else
-            class="danger big"
-            :disabled="match.cancelUsed"
-            @click="match.askCancel(match.mySignUp.id)"
-          >
+          <button v-else class="danger big" @click="match.askCancel(match.mySignUp.id)">
             Lemondás
           </button>
           <p v-if="!match.mySignUp && match.signUpBlock" class="reason">{{ match.signUpBlock }}</p>

@@ -23,12 +23,10 @@ export interface Row {
   number: string | null
   mine: boolean
   canCancel: boolean
-  /** own Sign-up that can no longer be cancelled: the one cancellation is used up */
-  final: boolean
 }
 
 export type Dialog =
-  | { kind: 'confirm'; signUpId: number; late: boolean; name: string; own: boolean }
+  | { kind: 'confirm'; signUpId: number; late: boolean; name: string; note: string | null }
   | { kind: 'message'; text: string; tone: 'ok' | 'warn' }
 
 export type Phase = 'before' | 'pass' | 'open' | 'played' | 'called-off'
@@ -36,6 +34,7 @@ export type Phase = 'before' | 'pass' | 'open' | 'played' | 'called-off'
 const PLACES = 14
 const CAP = 20
 const GUEST_LIMIT = 6
+const CANCEL_LIMIT = 2
 export const MATCH_PRICE = 24000
 export const RULES_URL = 'https://sites.google.com/'
 
@@ -323,6 +322,17 @@ SCENARIOS.push(
     },
   },
   {
+    id: 'cancelled-twice',
+    label: 'Limit: you cancelled twice',
+    build: () => {
+      const s = base(mon(16, 0))
+      crowd(s, 6, mon(8, 2, 11))
+      cancel(s, add(s, 'Peti', 'FIELD', mon(9, 15, 33)), mon(13, 0, 0))
+      cancel(s, add(s, 'Peti', 'FIELD', mon(14, 30, 5)), mon(15, 10, 0))
+      return s
+    },
+  },
+  {
     id: 'six-guests',
     label: 'Limit: you signed up 6 guests',
     build: () => {
@@ -360,10 +370,9 @@ export function useFakeMatch() {
 
   const isOwn = (s: SignUp) => !s.guestOf && s.name === state.value.me.name
   // a cancellation with a reason was not made by the User, so it does not count
-  const cancelUsed = computed(() =>
-    state.value.signUps.some((s) => isOwn(s) && s.cancelledAt && !s.cancelReason),
+  const ownCancellations = computed(
+    () => state.value.signUps.filter((s) => isOwn(s) && s.cancelledAt && !s.cancelReason).length,
   )
-  const isFinal = (s: SignUp) => isOwn(s) && !s.cancelledAt && cancelUsed.value
 
   const lists = computed(() => {
     const sorted = [...state.value.signUps].sort((a, b) => a.at.getTime() - b.at.getTime())
@@ -372,9 +381,7 @@ export function useFakeMatch() {
       signUp: s,
       number: s.cancelledAt ? null : `${pad(++n)}.`,
       mine: isMine(s),
-      canCancel:
-        isMine(s) && !s.cancelledAt && !isFinal(s) && !closed.value && phase.value !== 'before',
-      final: isFinal(s) && !closed.value,
+      canCancel: isMine(s) && !s.cancelledAt && !closed.value && phase.value !== 'before',
     })
     // attendees first so the numbering continues below the line
     const attendees = sorted.filter((s) => s.hasPlace).map(row)
@@ -401,8 +408,8 @@ export function useFakeMatch() {
   /** Why the signed-in User cannot sign up right now, or null if they can. */
   const signUpBlock = computed<string | null>(() => {
     const { me, keepersWithPassWaiting } = state.value
-    if (mySignUp.value && cancelUsed.value)
-      return 'Meccsenként egyszer mondhatod le, ezért ez a jelentkezésed már végleges.'
+    if (ownCancellations.value >= CANCEL_LIMIT)
+      return 'Ezt a meccset már kétszer lemondtad, ezért nem jelentkezhetsz újra.'
     if (phase.value === 'before') return 'Jelentkezni hétfő 8:00-tól lehet.'
     if (phase.value === 'pass' && !me.passHolder) {
       if (me.role !== 'GK') return 'Hétfő 12:00-ig csak fizető bérletesek jelentkezhetnek.'
@@ -509,13 +516,17 @@ export function useFakeMatch() {
 
   function askCancel(signUpId: number) {
     const target = state.value.signUps.find((s) => s.id === signUpId)
-    if (!target || isFinal(target)) return
+    if (!target) return
     dialog.value = {
       kind: 'confirm',
       signUpId,
       late: isLate(target),
       name: target.name,
-      own: isOwn(target),
+      note: !isOwn(target)
+        ? null
+        : ownCancellations.value + 1 < CANCEL_LIMIT
+          ? 'Ha lemondod, még egyszer jelentkezhetsz erre a meccsre.'
+          : 'Ez a második lemondásod: utána erre a meccsre már nem jelentkezhetsz.',
     }
   }
 
@@ -558,7 +569,6 @@ export function useFakeMatch() {
     lists,
     mySignUp,
     myPosition,
-    cancelUsed,
     signUpBlock,
     guestBlock,
     dialog,

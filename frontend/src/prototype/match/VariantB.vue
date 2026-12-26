@@ -18,22 +18,8 @@ const props = defineProps<{ match: FakeMatch }>()
 const guestOpen = ref(false)
 
 const freePlaces = computed(() => 14 - props.match.attendeeCount)
-// the second own Sign-up cannot be cancelled: the button stays visible but disabled
-const isFinal = computed(() => !!props.match.mySignUp && props.match.cancelUsed)
-const showSignUp = computed(() => !props.match.mySignUp || isFinal.value)
-const freeReason = computed(() => (showSignUp.value ? props.match.signUpBlock : null))
-// warn before the second Sign-up is made
-const lastChance = computed(
-  () => !props.match.mySignUp && props.match.cancelUsed && !props.match.signUpBlock,
-)
+const freeReason = computed(() => (props.match.mySignUp ? null : props.match.signUpBlock))
 // explanations sit right under the button they are about
-const signUpNote = computed(
-  () =>
-    freeReason.value ??
-    (lastChance.value
-      ? 'Egyszer már lemondtad: ha most jelentkezel, azt már nem tudod lemondani.'
-      : null),
-)
 const guestNote = computed(() =>
   props.match.guestBlock === freeReason.value ? null : props.match.guestBlock,
 )
@@ -99,15 +85,9 @@ const tileClass = (row: Row) => ({
           <small v-if="row.signUp.guestOf">beírta: {{ row.signUp.guestOf }}</small>
           <small v-if="row.signUp.optional"><em>(a megjelenés nem kötelező)</em></small>
           <small v-if="row.signUp.cancelledAt">{{ cancelNote(row.signUp) }}</small>
-          <button
-            v-if="row.canCancel || row.final"
-            class="danger"
-            :disabled="row.final"
-            @click="match.askCancel(row.signUp.id)"
-          >
+          <button v-if="row.canCancel" class="danger" @click="match.askCancel(row.signUp.id)">
             Lemondás
           </button>
-          <small v-if="row.final">Egyszer már lemondtad.</small>
         </li>
 
         <!-- empty places: tapping the first one signs you up -->
@@ -115,7 +95,7 @@ const tileClass = (row: Row) => ({
           <template v-for="i in freePlaces" :key="'free' + i">
             <li class="free">
               <button
-                v-if="i === 1 && showSignUp"
+                v-if="i === 1 && !match.mySignUp"
                 class="primary"
                 :disabled="!!match.signUpBlock"
                 @click="match.signUp()"
@@ -124,7 +104,7 @@ const tileClass = (row: Row) => ({
               </button>
               <span v-else>Szabad hely</span>
             </li>
-            <li v-if="i === 1 && signUpNote" class="note">{{ signUpNote }}</li>
+            <li v-if="i === 1 && freeReason" class="note">{{ freeReason }}</li>
           </template>
           <template v-if="freePlaces > 0">
             <li class="free">
@@ -136,12 +116,12 @@ const tileClass = (row: Row) => ({
           </template>
         </template>
         <template v-if="section.key === 'wait' && !match.closed && freePlaces === 0">
-          <li v-if="showSignUp" class="free">
+          <li v-if="!match.mySignUp" class="free">
             <button class="primary" :disabled="!!match.signUpBlock" @click="match.signUp()">
               + Várólistára
             </button>
           </li>
-          <li v-if="signUpNote" class="note">{{ signUpNote }}</li>
+          <li v-if="freeReason" class="note">{{ freeReason }}</li>
           <li class="free">
             <button :disabled="!!match.guestBlock" @click="guestOpen = true">
               + Vendég beírása
