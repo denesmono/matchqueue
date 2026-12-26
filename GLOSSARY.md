@@ -121,7 +121,7 @@ A Sign-up that was withdrawn by its person, by the User who signed up the Guest,
 _Avoid_: Deleted sign-up, removed entry
 
 **Cancellation limit**:
-A User can cancel their own Sign-up at most once per Match. They may sign up again afterwards, but cannot cancel that second Sign-up, not even from the Waitlist.
+A User can cancel their own Sign-up at most twice per Match, and cannot sign up for that Match again after the second time. Cancellations made by the Admin or by removing a Pass holder's mark do not count.
 _Avoid_: Cancel quota
 
 **Guest limit**:
