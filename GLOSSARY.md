@@ -120,6 +120,14 @@ _Avoid_: Move-up, upgrade
 A Sign-up that was withdrawn by its person, by the User who signed up the Guest, by the Admin, or by the removal of a Pass holder's mark. It stays visible, struck through, with the time of cancellation and, when it was not withdrawn by the person or their adder, the reason.
 _Avoid_: Deleted sign-up, removed entry
 
+**Cancellation limit**:
+A User can cancel their own Sign-up at most once per Match. They may sign up again afterwards, but cannot cancel that second Sign-up, not even from the Waitlist.
+_Avoid_: Cancel quota
+
+**Guest limit**:
+A User can sign up at most 6 Guests per Match. Cancelled Guest Sign-ups count toward it.
+_Avoid_: Guest quota
+
 **Standby cut-off**:
 Tuesday 17:00. Before it, a promoted player must attend. A player promoted after it is not obliged to attend ("A megjelenés nem kötelező") and may always cancel freely.
 _Avoid_: Deadline
