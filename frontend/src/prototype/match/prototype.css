@@ -1,0 +1,113 @@
+/* PROTOTYPE: colours shared by the three variants. */
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&display=swap');
+
+:root {
+  --pt-bg: #f2f5f1;
+  --pt-surface: #ffffff;
+  --pt-ink: #142019;
+  --pt-muted: #56665c;
+  --pt-line: #d3ddd5;
+  --pt-pitch: #1c6b43;
+  --pt-pitch-ink: #ffffff;
+  --pt-mine: #e3f2e8;
+  --pt-warn-bg: #fdefc7;
+  --pt-warn-ink: #6b4a00;
+  --pt-danger: #a9341f;
+  --pt-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --pt-bg: #0f1713;
+    --pt-surface: #18231d;
+    --pt-ink: #e7efe9;
+    --pt-muted: #9db0a4;
+    --pt-line: #2e3f35;
+    --pt-pitch: #55b583;
+    --pt-pitch-ink: #08130d;
+    --pt-mine: #1f3a2b;
+    --pt-warn-bg: #3d3008;
+    --pt-warn-ink: #f6d57a;
+    --pt-danger: #f08a75;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --pt-bg: #0f1713;
+  --pt-surface: #18231d;
+  --pt-ink: #e7efe9;
+  --pt-muted: #9db0a4;
+  --pt-line: #2e3f35;
+  --pt-pitch: #55b583;
+  --pt-pitch-ink: #08130d;
+  --pt-mine: #1f3a2b;
+  --pt-warn-bg: #3d3008;
+  --pt-warn-ink: #f6d57a;
+  --pt-danger: #f08a75;
+  color-scheme: dark;
+}
+
+.pt,
+.pt * {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--pt-bg);
+  color: var(--pt-ink);
+  /* room for the prototype switcher at the bottom */
+  padding-bottom: 10rem;
+}
+
+.pt button,
+.pt input,
+.pt select {
+  font: inherit;
+  color: inherit;
+}
+
+.pt button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--pt-line);
+  border-radius: 0.5rem;
+  background: var(--pt-surface);
+  cursor: pointer;
+}
+
+.pt button.primary {
+  border-color: var(--pt-pitch);
+  background: var(--pt-pitch);
+  color: var(--pt-pitch-ink);
+  font-weight: 700;
+}
+
+.pt button.danger {
+  border-color: var(--pt-danger);
+  color: var(--pt-danger);
+}
+
+.pt button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pt :focus-visible {
+  outline: 3px solid var(--pt-pitch);
+  outline-offset: 2px;
+}
+
+.pt input,
+.pt select {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--pt-line);
+  border-radius: 0.5rem;
+  background: var(--pt-surface);
+}
+
+.pt a {
+  color: var(--pt-pitch);
+}

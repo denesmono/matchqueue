@@ -7,7 +7,10 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: HomeView,
+      // PROTOTYPE (issue #4): the dev server shows the Match screen variants here.
+      component: import.meta.env.DEV
+        ? () => import('../prototype/match/MatchPrototype.vue')
+        : HomeView,
     },
   ],
 })
