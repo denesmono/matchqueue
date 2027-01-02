@@ -48,7 +48,7 @@ ArchUnit tests enforce these rules (`backend/src/test/java/hu/matchqueue/archite
 
 There is no scheduler (the app scales to zero). Time-dependent state is derived on request from an injected `Clock` in the Europe/Budapest time zone; see `docs/adr/0003-layering-and-time.md`.
 
-Personal data is limited to Google `sub`, Nickname, Role, status message, pass flag and approval state. Do not store email addresses.
+Personal data is limited to Google `sub`, Nickname, Role, status message, pass flag and approval state, plus two exceptions: an Applicant's Google name, deleted when the Admin decides, and a Block record (Google `sub`, last Nickname, date), deleted when the Block is lifted. Do not store email addresses.
 
 # Repository Structure
 
