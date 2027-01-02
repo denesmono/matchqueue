@@ -7,19 +7,23 @@ A private web application for a group of friends who play one football match a w
 ### The match and its sign-up period
 
 **Match**:
-The weekly football game, played on Tuesday at 19:00, that users sign up for. One Match is created automatically each week. It stays on screen, finished or cancelled, until Friday 00:00, when the next Match replaces it with sign-up closed until Monday 08:00. Past Matches are readable only by the Admin.
+The weekly football game, played on Tuesday, by default at 19:00, that users sign up for. One Match is created automatically each week. It stays on screen, finished or cancelled, until Friday 00:00, when the next Match replaces it with sign-up closed until Monday 08:00. Past Matches are readable only by the Admin.
 _Avoid_: Event, game, round
 
 **Match defaults**:
-The location, time and total price copied into every automatically created Match. The Admin changes them when the season changes (winter is more expensive than summer).
+The location, start time, end time and Match price copied into every automatically created Match. The Admin changes them when the season changes (winter is more expensive than summer). A change also applies to the Match on screen if its Sign-up round has not started and the Admin has not edited that Match by hand.
 _Avoid_: Settings, template
 
 **Cancelled match**:
-A Match that has fewer than 10 players on the Attendee list when it starts (Hungarian: "Elmaradt"). Not to be confused with a Cancelled sign-up.
+A Match that is not played, because it has fewer than 10 players on the Attendee list when it starts or because of a Call-off (Hungarian: "Elmaradt"). Not to be confused with a Cancelled sign-up.
 _Avoid_: Called-off match, void match
 
+**Call-off**:
+The Admin cancelling the Match on screen before it starts, with a reason that everyone sees. It stops sign-up and cancellation, and nobody gets a Sanction.
+_Avoid_: Match deletion
+
 **Match price**:
-The total cost of the pitch for one Match.
+The total cost of the pitch for one Match. It is final once the Match starts.
 _Avoid_: Fee, rent
 
 **Price per person**:
@@ -27,7 +31,7 @@ The Match price divided by the number of players currently on the Attendee list,
 _Avoid_: Share, fee
 
 **Sign-up round**:
-The period in which one Match accepts sign-ups, from Monday 08:00 until the Match starts on Tuesday 19:00.
+The period in which one Match accepts sign-ups, from Monday 08:00 until the Match starts on Tuesday.
 _Avoid_: Round (alone), registration period
 
 **Pass window**:
@@ -145,7 +149,7 @@ A User can sign up at most 6 Guests per Match. Cancelled Guest Sign-ups count to
 _Avoid_: Guest quota
 
 **Standby cut-off**:
-Tuesday 17:00. Before it, a promoted player must attend. A player promoted after it is not obliged to attend ("A megjelenés nem kötelező") and may always cancel freely.
+Two hours before the Match starts, so Tuesday 17:00 by default. Before it, a promoted player must attend. A player promoted after it is not obliged to attend ("A megjelenés nem kötelező") and may always cancel freely.
 _Avoid_: Deadline
 
 ### Cancelling and consequences
