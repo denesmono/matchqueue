@@ -15,11 +15,11 @@ The location, start time, end time and Match price copied into every automatical
 _Avoid_: Settings, template
 
 **Cancelled match**:
-A Match that is not played, because it has fewer than 10 players on the Attendee list when it starts or because of a Call-off (Hungarian: "Elmaradt"). Not to be confused with a Cancelled sign-up.
+A Match that is not played, because it has fewer than 10 players on the Attendee list when it starts or because of a Call-off (Hungarian: "Elmaradt"). Nobody who signed up has a Sanction for it; the Pass holders pay the Match price, outside the app. Not to be confused with a Cancelled sign-up.
 _Avoid_: Called-off match, void match
 
 **Call-off**:
-The Admin cancelling the Match on screen before it starts, with a reason that everyone sees. It stops sign-up and cancellation, and nobody gets a Sanction.
+The Admin cancelling the Match on screen before it starts, with a reason that everyone sees. It stops sign-up and cancellation. The Admin can undo it until the Match's start time, which restores everything as it was, Sanctions included.
 _Avoid_: Match deletion
 
 **Match price**:
@@ -27,7 +27,7 @@ The total cost of the pitch for one Match. It is final once the Match starts.
 _Avoid_: Fee, rent
 
 **Price per person**:
-The Match price divided by the number of players currently on the Attendee list, rounded up to a whole forint. It changes whenever players join or cancel, and the screen says so.
+The Match price divided by the number of players on the Attendee list plus the Sanctions that have not been lifted, rounded up to a whole forint. It changes whenever players join or cancel, and the screen says so. It is final once the Match starts.
 _Avoid_: Share, fee
 
 **Sign-up round**:
@@ -159,9 +159,13 @@ A cancellation that carries no Sanction: any cancellation before Tuesday 12:00, 
 _Avoid_: Penalty-free cancel
 
 **Late cancellation**:
-A cancellation from Tuesday 12:00 that leaves fewer than 12 players on the Attendee list once any Promotion has happened, which carries a Sanction.
+A cancellation from Tuesday 12:00 that is not a Free cancellation: it leaves fewer than 12 players on the Attendee list once any Promotion has happened, and carries a Sanction. It makes no difference whether the person, the User who signed up the Guest, or the Admin cancels. A Removal is never a Late cancellation.
 _Avoid_: No-show
 
 **Sanction**:
-The obligation to pay one's share of the Match price after a Late cancellation, unless the person finds a replacement. It is settled outside the app, and the app only warns about it.
+The obligation to pay the Price per person after a Late cancellation, as if the person had played. For a Guest, it falls on the User who signed them up. Everyone can see it on the Cancelled sign-up. It is paid outside the app. It lapses if the Match becomes a Cancelled match.
 _Avoid_: Fine, penalty
+
+**Lifting a Sanction**:
+The Admin releasing someone from one Sanction, for example for force majeure or because they found a replacement. The app never decides by itself that a replacement was found. Lifting one after the Match has started does not change the Price per person.
+_Avoid_: Waiver, pardon
