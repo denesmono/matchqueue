@@ -51,12 +51,28 @@ _Avoid_: Member, account
 A User whose registration the Admin has approved.
 _Avoid_: Approved member, verified user
 
+**Applicant**:
+A person who has submitted the registration form and is waiting for the Admin's decision. An Applicant sees nothing of the Match or of other Users.
+_Avoid_: Pending user, candidate
+
+**Rejection**:
+The Admin turning down an Applicant. It always creates a Block.
+_Avoid_: Refusal, denial
+
+**Removal**:
+The Admin deleting a User, with or without a Block. Their Sign-up for a Match that has not started is cancelled without a Sanction, the Guests they signed up stay, and their name is replaced everywhere by "Törölt felhasználó".
+_Avoid_: Deactivation, ban
+
+**Block**:
+A lasting bar on registering with a given Google account, created by a Rejection or optionally by a Removal, until the Admin lifts it.
+_Avoid_: Ban, blacklist
+
 **Admin**:
 The single maintainer of the site, who approves registrations, manages passes and can remove users.
 _Avoid_: Administrator, owner, moderator
 
 **Nickname**:
-The unique display name a User chooses (Hungarian: "Becenév"). It starts as the Google name and can be changed.
+The unique display name a User chooses (Hungarian: "Becenév"). It starts as the Google name, can be changed, and is 2 to 20 characters long.
 _Avoid_: Username, display name
 
 **Guest**:
@@ -117,7 +133,7 @@ A waitlisted Sign-up moving onto the Attendee list when a place becomes free. A 
 _Avoid_: Move-up, upgrade
 
 **Cancelled sign-up**:
-A Sign-up that was withdrawn by its person, by the User who signed up the Guest, by the Admin, or by the removal of a Pass holder's mark. It stays visible, struck through, with the time of cancellation and, when it was not withdrawn by the person or their adder, the reason.
+A Sign-up that was withdrawn by its person, by the User who signed up the Guest, by the Admin, by the Removal of its User, or by the removal of a Pass holder's mark. It stays visible, struck through, with the time of cancellation and, when it was not withdrawn by the person or their adder, the reason.
 _Avoid_: Deleted sign-up, removed entry
 
 **Cancellation limit**:
