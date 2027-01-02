@@ -113,7 +113,7 @@ Active Sign-ups that do not hold a place, in order of sign-up time. The list is 
 _Avoid_: Queue, reserve list
 
 **Promotion**:
-A waitlisted Sign-up moving onto the Attendee list when a place becomes free. A Goalkeeper is not promoted while that would exceed the Goalkeeper limit.
+A waitlisted Sign-up moving onto the Attendee list when a place becomes free. A Goalkeeper is not promoted while that would exceed the Goalkeeper limit; such a Goalkeeper keeps their place in the Waitlist. Each freed place causes at most one Promotion. The promoted Sign-up keeps its original sign-up time.
 _Avoid_: Move-up, upgrade
 
 **Cancelled sign-up**:
